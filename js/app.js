@@ -134,7 +134,7 @@
     opened.add(day);
     save(KEY_OPENED, [...opened]);
     el.classList.add("opened");
-    jingle();
+    jingle(day);
     setTimeout(() => sky.burst(cx, cy, { confetti: 90, snow: 70 }), 250);
     setTimeout(() => { showLetter(day); refresh(); }, 1150);
   }
@@ -271,26 +271,92 @@
     return c;
   }
 
-  function jingle() {
-    if (!actx) return;
-    const t = actx.currentTime + 0.02;
+  // Ett anslag på distad gitarr: notes = halvtoner över grundtonen.
+  // muted = palmmute (kort och dovt), annars öppet och ringande.
+  function hit(t, root, notes, opt) {
+    const o = Object.assign({ dur: 0.6, muted: false, slide: 0, vol: 1 }, opt || {});
     const shaper = actx.createWaveShaper();
-    shaper.curve = distCurve(60);
-    const lp = actx.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 2600;
+    shaper.curve = distCurve(o.muted ? 40 : 60);
+    const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 70;
+    const lp = actx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = o.muted ? 700 : 2800;
     const g = actx.createGain();
+    const peak = (o.muted ? 0.2 : 0.15) * o.vol;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
-    g.gain.setValueAtTime(0.16, t + 0.35);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-    shaper.connect(lp); lp.connect(g); g.connect(actx.destination);
-    [82.4, 123.5, 164.8].forEach((f) => { // E5-ackord
-      [-6, 6].forEach((det) => {
-        const o = actx.createOscillator();
-        o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det;
-        o.connect(shaper); o.start(t); o.stop(t + 1.2);
+    g.gain.exponentialRampToValueAtTime(peak, t + (o.muted ? 0.004 : 0.012));
+    if (o.muted) {
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    } else {
+      g.gain.setValueAtTime(peak, t + o.dur * 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+    }
+    shaper.connect(hp); hp.connect(lp); lp.connect(g); g.connect(actx.destination);
+    const end = t + (o.muted ? 0.14 : o.dur + 0.05);
+    notes.forEach((n) => {
+      const f = root * Math.pow(2, n / 12);
+      [-7, 7].forEach((det) => {
+        const osc = actx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f, t);
+        if (o.slide) {
+          osc.frequency.setValueAtTime(f, t + o.dur * 0.35);
+          osc.frequency.exponentialRampToValueAtTime(f * Math.pow(2, o.slide / 12), t + o.dur);
+        }
+        osc.detune.value = det;
+        osc.connect(shaper); osc.start(t); osc.stop(end);
       });
     });
+  }
+
+  // Grundtoner (låga gitarrtoner): E, F#, G, A, C, D, B
+  const ROOTS = [82.41, 92.5, 98.0, 110.0, 65.41, 73.42, 61.74];
+  const P = [0, 7, 12];   // powerackord
+  const P2 = [0, 7];      // tvåtonsackord (för palmmute)
+  const M = (c) => ({ muted: true });
+
+  // 12 olika figurer. Alla är korta (under en sekund).
+  const RIFFS = [
+    // 1. Ett öppet powerackord
+    (t, r) => hit(t, r, P, { dur: 0.7 }),
+    // 2. Uppbrutet ackord uppåt: grundton, kvint, oktav
+    (t, r) => { [0, 7, 12].forEach((n, i) => hit(t + i * 0.09, r, [n], { dur: 0.6 - i * 0.09, vol: 1.1 })); },
+    // 3. Hardcore: tre palmmutade i jämn takt
+    (t, r) => { [0, 0.11, 0.22].forEach((d) => hit(t + d, r, P2, M())); },
+    // 4. Två mutade, kort paus, ett öppet ackord
+    (t, r) => { hit(t, r, P2, M()); hit(t + 0.11, r, P2, M()); hit(t + 0.33, r, P, { dur: 0.5 }); },
+    // 5. Två powerackord: grundton och kvarten upp
+    (t, r) => { hit(t, r, P, { dur: 0.17 }); hit(t + 0.18, r * Math.pow(2, 5 / 12), P, { dur: 0.6 }); },
+    // 6. Uppbrutet ackord nedåt
+    (t, r) => { [12, 7, 0].forEach((n, i) => hit(t + i * 0.09, r, [n], { dur: 0.6 - i * 0.09, vol: 1.1 })); },
+    // 7. Galopp: tre snabba mutade, sedan öppet
+    (t, r) => { [0, 0.065, 0.13].forEach((d) => hit(t + d, r, P2, M())); hit(t + 0.26, r, P, { dur: 0.5 }); },
+    // 8. Powerackord som dyker ner (slide)
+    (t, r) => hit(t, r, P, { dur: 0.75, slide: -5 }),
+    // 9. Fyra snabba mutade
+    (t, r) => { [0, 0.085, 0.17, 0.255].forEach((d) => hit(t + d, r, P2, M())); },
+    // 10. Moll-arpeggio: grundton, liten ters, kvint, oktav
+    (t, r) => { [0, 3, 7, 12].forEach((n, i) => hit(t + i * 0.075, r, [n], { dur: 0.6 - i * 0.07, vol: 1.1 })); },
+    // 11. Ondskefull kromatik: ackord, ett halvtonsteg ner
+    (t, r) => { hit(t, r, P, { dur: 0.19 }); hit(t + 0.2, r * Math.pow(2, -1 / 12), P, { dur: 0.55 }); },
+    // 12. Mutad, paus, två mutade snabbt
+    (t, r) => { hit(t, r, P2, M()); hit(t + 0.22, r, P2, M()); hit(t + 0.31, r, P2, M()); },
+  ];
+
+  function jingle(day) {
+    if (!actx) return;
+    const t = actx.currentTime + 0.03;
+    if (day === 24) {
+      // Julafton: chug chug chug – och ett stort ringande ackord med tritonus på slutet
+      const r = ROOTS[0];
+      [0, 0.1, 0.2].forEach((d) => hit(t + d, r, P2, M()));
+      hit(t + 0.36, r, P, { dur: 0.55 });
+      hit(t + 0.36, r * 2, [6], { dur: 0.55, vol: 0.6 });
+      return;
+    }
+    const d = (day || 1) - 1;
+    const riff = RIFFS[d % RIFFS.length];
+    const root = ROOTS[(d * 3 + Math.floor(d / 12)) % ROOTS.length];
+    riff(t, root);
   }
 
   // ---------- Snö och konfetti ----------

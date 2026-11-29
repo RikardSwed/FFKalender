@@ -1,6 +1,6 @@
 // Sparar appen i telefonen så att den fungerar även utan internet.
 // Byt versionsnumret när du ändrar något, så hämtar telefonerna de nya filerna.
-const CACHE = "fakku-v2";
+const CACHE = "fakku-v3";
 const FILES = [
   "./",
   "index.html",
@@ -18,6 +18,14 @@ const FILES = [
   "img/lucka-05.jpg",
   "img/lucka-06.jpg",
   "img/lucka-07.jpg",
+  "img/lucka-08.jpg",
+  "img/lucka-09.jpg",
+  "img/lucka-10.jpg",
+  "img/lucka-11.jpg",
+  "img/lucka-12.jpg",
+  "img/lucka-13.jpg",
+  "img/lucka-14.jpg",
+  "img/lucka-15.jpg",
   "img/lucka-24.jpg"
 ];
 
