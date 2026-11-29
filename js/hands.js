@@ -20,14 +20,14 @@ const HANDS = [
   { day: 13, namn: "Pälsen och pärlorna", bild: "img/lucka-13.jpg",             hud: "#f6d5bd", naglar: "#ffffff", glitter: true, arm: "lucia" },
   { day: 14, namn: "Tomtens vita handske", bild: "img/lucka-14.jpg",            vante: true, skala: 1.05 },
   { day: 15, namn: "Benraden", bild: "img/lucka-15.jpg",           hud: "#a3b39a", hudMork: "#7d8d74", stygn: true, naglar: "#4b4b3f" },
-  { day: 16, namn: "Glittermamman",     hud: "#e9b593", naglar: "#ff4fa3", langaNaglar: true, glitter: true, ringar: ["ring"] },
-  { day: 17, namn: "Robot",             robot: true },
-  { day: 18, namn: "Spindelnätet",      hud: "#d8a27e", tatuering: "nat", arm: "skinnjacka", har: true },
-  { day: 19, namn: "Förfrusen",         hud: "#9fc7e6", hudMork: "#6f9cc0", istappar: true, naglar: "#e8f6ff" },
-  { day: 20, namn: "Nissen",            hud: "#f0c09c", arm: "nisse", naglar: "#2f7a3e" },
-  { day: 21, namn: "Julkoftan",         hud: "#c48a62", arm: "julkofta", ringar: ["mitten"] },
-  { day: 22, namn: "Hjärtat",           hud: "#5c3a26", hudMork: "#43281a", tatuering: "hjarta", naglar: "#d4d4d4", ringar: ["pek"] },
-  { day: 23, namn: "Dubbelt upp",       hud: "#e6b08c", dubbel: true, hud2: "#7a4b30" },
+  { day: 16, namn: "Bonden", bild: "img/lucka-16.jpg",     hud: "#e9b593", naglar: "#ff4fa3", langaNaglar: true, glitter: true, ringar: ["ring"] },
+  { day: 17, namn: "Tennisproffset", bild: "img/lucka-17.jpg",             robot: true },
+  { day: 18, namn: "Hockeylirarn", bild: "img/lucka-18.jpg",      hud: "#d8a27e", tatuering: "nat", arm: "skinnjacka", har: true },
+  { day: 19, namn: "Piraten", bild: "img/lucka-19.jpg",         hud: "#9fc7e6", hudMork: "#6f9cc0", istappar: true, naglar: "#e8f6ff" },
+  { day: 20, namn: "Tomtenissen", bild: "img/lucka-20.jpg",            hud: "#f0c09c", arm: "nisse", naglar: "#2f7a3e" },
+  { day: 21, namn: "Städaren", bild: "img/lucka-21.jpg",         hud: "#c48a62", arm: "julkofta", ringar: ["mitten"] },
+  { day: 22, namn: "Sophämtaren", bild: "img/lucka-22.jpg",           hud: "#5c3a26", hudMork: "#43281a", tatuering: "hjarta", naglar: "#d4d4d4", ringar: ["pek"] },
+  { day: 23, namn: "Fröken", bild: "img/lucka-23.jpg",       hud: "#e6b08c", dubbel: true, hud2: "#7a4b30" },
   { day: 24, namn: "God jävla jul", bild: "img/lucka-24.jpg",     guld: true, skala: 1.15, arm: "tomte" }
 ];
 

@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  // Versionsnummer – visas i inställningarna. Höj vid varje uppladdning.
+  const APP_VERSION = "v5";
+
   // Luckornas plats i kalendern (blandad ordning, som en riktig julkalender)
   const ORDER = [7, 15, 1, 22, 10, 3, 18, 12, 5, 20, 9, 14, 24, 2, 17, 11, 23, 6, 13, 19, 4, 16, 8, 21];
   const COLORS = ["c-black", "c-grey", "c-white", "c-dark"];
@@ -272,29 +275,50 @@
   }
 
   // Ett anslag på distad gitarr: notes = halvtoner över grundtonen.
-  // muted = palmmute (kort och dovt), annars öppet och ringande.
+  // Kedjan liknar gitarr -> förstärkare -> högtalarlåda:
+  //   strängen (sågtand med "plock"-filter som mörknar) -> mellanregisterlyft ->
+  //   distorsion -> högtalarlåda (topp/botten-kapning + närvaro).
+  // muted = palmmute: strängen dämpas FÖRE distorsionen, så tonen blir kort
+  // och tät men fortfarande distad och krispig.
   function hit(t, root, notes, opt) {
     const o = Object.assign({ dur: 0.6, muted: false, slide: 0, vol: 1 }, opt || {});
-    const shaper = actx.createWaveShaper();
-    shaper.curve = distCurve(o.muted ? 40 : 60);
-    const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 70;
-    const lp = actx.createBiquadFilter(); lp.type = "lowpass";
-    lp.frequency.value = o.muted ? 700 : 2800;
+    const m = o.muted;
+
+    // "Strängen": filter som öppnar vid anslaget och sedan mörknar
+    const pluck = actx.createBiquadFilter(); pluck.type = "lowpass"; pluck.Q.value = m ? 2.5 : 1.2;
+    pluck.frequency.setValueAtTime(m ? 1500 : 4200, t);
+    pluck.frequency.exponentialRampToValueAtTime(m ? 380 : 1600, t + (m ? 0.09 : o.dur));
+    // Lyft mellanregistret innan förstärkaren (som en tubescreamer)
+    const mid = actx.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 850; mid.Q.value = 0.9; mid.gain.value = 9;
+    const tight = actx.createBiquadFilter(); tight.type = "highpass"; tight.frequency.value = m ? 110 : 90;
+    const drive = actx.createGain(); drive.gain.value = m ? 6 : 4;
+    const shaper = actx.createWaveShaper(); shaper.curve = distCurve(80); shaper.oversample = "4x";
+    // Högtalarlåda
+    const cabLow = actx.createBiquadFilter(); cabLow.type = "highpass"; cabLow.frequency.value = 85;
+    const cabPres = actx.createBiquadFilter(); cabPres.type = "peaking"; cabPres.frequency.value = 2200; cabPres.Q.value = 1.2; cabPres.gain.value = 5;
+    const cabBody = actx.createBiquadFilter(); cabBody.type = "peaking"; cabBody.frequency.value = 160; cabBody.Q.value = 1; cabBody.gain.value = m ? 6 : 3;
+    const cabTop = actx.createBiquadFilter(); cabTop.type = "lowpass"; cabTop.frequency.value = 5200; cabTop.Q.value = 0.7;
     const g = actx.createGain();
-    const peak = (o.muted ? 0.2 : 0.15) * o.vol;
+
+    const peak = (m ? 0.2 : 0.16) * o.vol;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + (o.muted ? 0.004 : 0.012));
-    if (o.muted) {
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.004);
+    if (m) {
+      g.gain.setValueAtTime(peak, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     } else {
-      g.gain.setValueAtTime(peak, t + o.dur * 0.45);
+      g.gain.setValueAtTime(peak, t + o.dur * 0.5);
       g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
     }
-    shaper.connect(hp); hp.connect(lp); lp.connect(g); g.connect(actx.destination);
-    const end = t + (o.muted ? 0.14 : o.dur + 0.05);
+
+    pluck.connect(mid); mid.connect(tight); tight.connect(drive); drive.connect(shaper);
+    shaper.connect(cabLow); cabLow.connect(cabBody); cabBody.connect(cabPres); cabPres.connect(cabTop);
+    cabTop.connect(g); g.connect(actx.destination);
+
+    const end = t + (m ? 0.2 : o.dur + 0.05);
     notes.forEach((n) => {
       const f = root * Math.pow(2, n / 12);
-      [-7, 7].forEach((det) => {
+      [-8, 0, 9].forEach((det) => {
         const osc = actx.createOscillator();
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(f, t);
@@ -303,7 +327,7 @@
           osc.frequency.exponentialRampToValueAtTime(f * Math.pow(2, o.slide / 12), t + o.dur);
         }
         osc.detune.value = det;
-        osc.connect(shaper); osc.start(t); osc.stop(end);
+        osc.connect(pluck); osc.start(t); osc.stop(end);
       });
     });
   }
@@ -475,6 +499,7 @@
   let resetArmed = false, resetTimer = null;
 
   function openSettings() {
+    $("appVersion").textContent = "Version " + APP_VERSION;
     anytimeToggle.checked = testMode;
     disarmReset();
     settingsBack.hidden = false;

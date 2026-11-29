@@ -471,6 +471,15 @@ h1 span {
 .switch:focus-visible { outline: 3px dashed #000; outline-offset: 2px; }
 
 .btn-reset { background: var(--bone); color: var(--ink); }
+
+.app-version {
+  margin: 6px 0 0;
+  padding-top: 12px;
+  border-top: 2px dashed #000;
+  text-align: center;
+  font-size: 15px;
+  opacity: .7;
+}
 .btn-reset.armed { background: #000; color: #fff; }
 
 /* ---------- Toast ---------- */
