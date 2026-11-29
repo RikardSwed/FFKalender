@@ -5,13 +5,13 @@
 // och skriv t.ex.  bild: "img/lucka-07.jpg"  på den luckan. Då visas fotot i stället.
 
 const HANDS = [
-  { day: 1,  namn: "Klassikern",        hud: "#e8b48f" },
-  { day: 2,  namn: "Liten men arg",     hud: "#f3cfb3", skala: 0.62 },
-  { day: 3,  namn: "Storfräsaren",      hud: "#d9a07a", skala: 1.18, har: true },
-  { day: 4,  namn: "Nyss på nagelsalong", hud: "#f0c3a4", naglar: "#c4162a", langaNaglar: true, ringar: ["mitten"], smal: true },
-  { day: 5,  namn: "Knogtatuering",     hud: "#e2ab86", knogar: "FAKK", arm: "skinnjacka" },
-  { day: 6,  namn: "Tomten själv",      hud: "#f1c6a8", arm: "tomte", ringar: ["pek"] },
-  { day: 7,  namn: "Den gröna",         hud: "#7fb04a", hudMork: "#5d8a31", har: true, naglar: "#3d5e1d" },
+  { day: 1,  namn: "Bläck och silver", bild: "img/lucka-01.jpg",        hud: "#e8b48f" },
+  { day: 2,  namn: "Punkaffischen", bild: "img/lucka-02.jpg",     hud: "#f3cfb3", skala: 0.62 },
+  { day: 3,  namn: "Svartmetalljul", bild: "img/lucka-03.jpg",      hud: "#d9a07a", skala: 1.18, har: true },
+  { day: 4,  namn: "Skissen", bild: "img/lucka-04.jpg", hud: "#f0c3a4", naglar: "#c4162a", langaNaglar: true, ringar: ["mitten"], smal: true },
+  { day: 5,  namn: "Fanzinet", bild: "img/lucka-05.jpg",     hud: "#e2ab86", knogar: "FAKK", arm: "skinnjacka" },
+  { day: 6,  namn: "Glamrock", bild: "img/lucka-06.jpg",      hud: "#f1c6a8", arm: "tomte", ringar: ["pek"] },
+  { day: 7,  namn: "Snickarboa", bild: "img/lucka-07.jpg",         hud: "#7fb04a", hudMork: "#5d8a31", har: true, naglar: "#3d5e1d" },
   { day: 8,  namn: "Goth",              hud: "#f4ece6", naglar: "#111111", ringar: ["mitten", "ring", "pek"], ringFarg: "#c9c9c9", tatuering: "nat" },
   { day: 9,  namn: "Fått stryk",        hud: "#c98d63", plaster: true, arm: "luvtroja" },
   { day: 10, namn: "Bling",             hud: "#8d5a3b", ringar: ["pek", "mitten", "ring", "lill"], klocka: true },
@@ -28,7 +28,7 @@ const HANDS = [
   { day: 21, namn: "Julkoftan",         hud: "#c48a62", arm: "julkofta", ringar: ["mitten"] },
   { day: 22, namn: "Hjärtat",           hud: "#5c3a26", hudMork: "#43281a", tatuering: "hjarta", naglar: "#d4d4d4", ringar: ["pek"] },
   { day: 23, namn: "Dubbelt upp",       hud: "#e6b08c", dubbel: true, hud2: "#7a4b30" },
-  { day: 24, namn: "God jävla jul",     guld: true, skala: 1.15, arm: "tomte" }
+  { day: 24, namn: "God jävla jul", bild: "img/lucka-24.jpg",     guld: true, skala: 1.15, arm: "tomte" }
 ];
 
 // ---------- Ritverktyget ----------

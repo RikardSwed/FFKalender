@@ -1,6 +1,6 @@
 // Sparar appen i telefonen så att den fungerar även utan internet.
 // Byt versionsnumret när du ändrar något, så hämtar telefonerna de nya filerna.
-const CACHE = "fakku-v1";
+const CACHE = "fakku-v2";
 const FILES = [
   "./",
   "index.html",
@@ -10,7 +10,15 @@ const FILES = [
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/apple-touch-icon.png"
+  "icons/apple-touch-icon.png",
+  "img/lucka-01.jpg",
+  "img/lucka-02.jpg",
+  "img/lucka-03.jpg",
+  "img/lucka-04.jpg",
+  "img/lucka-05.jpg",
+  "img/lucka-06.jpg",
+  "img/lucka-07.jpg",
+  "img/lucka-24.jpg"
 ];
 
 self.addEventListener("install", (e) => {

@@ -150,6 +150,7 @@ h1 span {
   overflow: hidden;
 }
 .door .inside .mini { width: 96%; height: 96%; }
+.door .inside img.mini { width: 100%; height: 100%; object-fit: cover; }
 
 /* Själva luckan */
 .door .panel {
@@ -373,7 +374,17 @@ h1 span {
   animation: rise .6s .15s both cubic-bezier(.2,1.5,.4,1);
 }
 .letter-hand .big { width: 100%; height: auto; max-height: 52vh; }
-.letter-hand img { width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
+.letter-hand img, .letter-hand img.big {
+  width: min(100%, 39vh, 330px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  flex: none;
+  object-fit: cover;
+  border: 3px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  transform: rotate(-1.5deg);
+  margin: 6px 0 10px;
+}
 
 @keyframes rise {
   from { transform: translateY(60px) scale(.6); opacity: 0; }
