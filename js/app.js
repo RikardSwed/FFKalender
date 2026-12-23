@@ -2,7 +2,7 @@
   "use strict";
 
   // Versionsnummer – visas i inställningarna. Höj vid varje uppladdning.
-  const APP_VERSION = "v5";
+  const APP_VERSION = "v6";
 
   // Luckornas plats i kalendern (blandad ordning, som en riktig julkalender)
   const ORDER = [7, 15, 1, 22, 10, 3, 18, 12, 5, 20, 9, 14, 24, 2, 17, 11, 23, 6, 13, 19, 4, 16, 8, 21];
